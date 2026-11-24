@@ -7,6 +7,7 @@ Pillow==10.4.0
 psycopg2-binary==2.9.9
 gunicorn==23.0.0
 anthropic==0.39.0
+numpy>=1.26
 
 # AI Voice (Chatterbox) is intentionally NOT listed above: it's a large,
 # optional install (pulls in PyTorch, several GB) that most deploys won't

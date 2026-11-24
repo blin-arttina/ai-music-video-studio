@@ -924,7 +924,43 @@
     });
   }
 
-  document.getElementById('ai-music-btn')?.addEventListener('click', () => callProviderStub(api('/ai/music'), {}));
+  document.getElementById('ai-music-btn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('ai-music-btn');
+    const status = document.getElementById('ai-music-status');
+    const player = document.getElementById('ai-music-player');
+    const prompt = document.getElementById('ai-music-prompt').value.trim();
+    if (!prompt) { status.textContent = 'Describe the song first.'; return; }
+    btn.disabled = true;
+    player.style.display = 'none';
+    status.textContent = 'Writing and playing your song... this can take up to a minute.';
+    try {
+      const res = await fetch(api('/ai/music'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt,
+          genre: document.getElementById('ai-music-genre').value.trim(),
+          mood: document.getElementById('ai-music-mood').value.trim(),
+          length: document.getElementById('ai-music-length').value,
+          tempo: document.getElementById('ai-music-tempo').value || null,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.status === 'ok') {
+        status.textContent = `Done: "${data.title}" (${data.seconds} seconds, ${data.tempo} beats per minute, `
+          + `chords ${data.chords.slice(0, 4).join(' ')}). Written by the ${data.composer}. `
+          + 'Added to your Media Library.';
+        player.src = api(`/media/${data.asset.id}/file`);
+        player.style.display = 'block';
+        loadMedia();
+      } else {
+        status.textContent = data.message || data.error || 'Could not make the song.';
+      }
+    } catch (err) {
+      status.textContent = 'Could not reach the studio. Check your connection and try again.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   async function callProviderStub(url, payload) {
     const out = document.getElementById('ai-provider-result');

@@ -730,3 +730,27 @@ needed and where to get it, and move on to the next item rather than
 blocking all progress on it. NOTE: unattended scheduled continuation
 was tried and turned off (see KNOWN ISSUES) — for now this list is
 worked through in live sessions with the user present.
+
+DEVELOPMENT DECISIONS, 2026-11-24 (AI Music Maker + Download Spot + red buttons):
+- AI Music now works with no GPU and no paid music API: source/ai/music_maker.py.
+  Claude (ANTHROPIC_API_KEY) writes the song as notes -- tempo, a chord per
+  bar, melody, drum style, instruments -- as JSON; without a key a built-in
+  rule-based composer writes it instead. The notes are played with simple
+  synthesized instruments (numpy) into a stereo WAV that is added to the
+  project's Media Library as a "music" item. Instrumental only; basic sound.
+  The arrangement format is separate from the renderer so a better engine
+  (onbgm, or ACE-Step 1.5 once GPU hosting exists) can replace the renderer
+  later. onbgm was considered first but needs FluidSynth (Docker on Render)
+  and ~1.7 GB of instrument sounds on a persistent disk, which this service
+  does not have attached yet.
+- gunicorn.conf.py raises Gunicorn's request timeout to 180s so AI Music /
+  AI Voice requests aren't cut off at the default 30s.
+- Download Spot (static/js/download-spot.js): the first time a project is
+  opened, the user must choose where copies of saved items go -- a folder on
+  the device (browsers that support picking a folder) or the device's
+  Downloads folder. After that, every text save, media upload, AI Voice and
+  AI Music result is copied there automatically. Choice is remembered per
+  project on that device and can be changed in Settings > Download Spot.
+  Reason: without a persistent disk, Render can wipe the server's copy.
+- Theme changed to match the creator's accessibility rule for all Blind Art
+  apps: black background, white text only, red buttons everywhere.

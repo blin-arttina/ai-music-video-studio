@@ -80,13 +80,24 @@ def _not_connected(module: str, needs: str) -> dict:
 # AI Music Module
 # --------------------------------------------------------------------
 
-def generate_music(prompt: str, genre: str = "", mood: str = "", tempo: int = None, key: str = "") -> dict:
-    if not CONFIG.AI_MUSIC_PROVIDER_API_KEY:
-        return _not_connected("AI Music", "AI_MUSIC_PROVIDER_API_KEY (e.g. from a music-generation provider)")
-    # --- Wire a real provider here, e.g.: ---
-    # response = requests.post("https://api.<provider>.com/generate", ...)
-    # return {"status": OK, "audio_url": response.json()["url"]}
-    return _not_connected("AI Music", "AI_MUSIC_PROVIDER_API_KEY")
+def generate_music(prompt: str, genre: str = "", mood: str = "", tempo: int = None, key: str = "",
+                   length: str = "medium", out_dir: str = None) -> dict:
+    """Built-in AI Music Maker (see source/ai/music_maker.py).
+
+    Claude writes the song as notes when ANTHROPIC_API_KEY is set; otherwise
+    a built-in rule-based composer does. Either way the notes are played
+    with simple synthesized instruments into a real WAV file -- no GPU, no
+    paid music API. Instrumental only.
+    """
+    from source.ai import music_maker
+    if not out_dir:
+        return {"status": "error", "message": "No folder was given to save the song in."}
+    try:
+        result = music_maker.make_song(prompt, genre, mood, tempo, length, out_dir)
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "error", "message": f"Could not make the song: {exc}"}
+    result["status"] = OK
+    return result
 
 
 # --------------------------------------------------------------------

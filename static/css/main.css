@@ -2,15 +2,15 @@
    large text/buttons, minimal clutter. Matches spec section 16. */
 
 :root {
-  --bg: #0b0b0f;
-  --bg-elevated: #16161d;
+  --bg: #000000;
+  --bg-elevated: #111111;
   --bg-input: #1f1f29;
   --text: #ffffff;
-  --text-dim: #cfcfe0;
-  --accent: #8ab4ff;
-  --accent-strong: #5c8dff;
-  --danger: #ff8a8a;
-  --success: #7bdc9c;
+  --text-dim: #ffffff;
+  --accent: #e00000;
+  --accent-strong: #cc0000;
+  --danger: #ffffff;
+  --success: #ffffff;
   --border: #33333f;
   --focus: #ffd166;
   --font-size-base: 20px;
@@ -30,7 +30,7 @@ html, body {
   line-height: 1.5;
 }
 
-a { color: var(--accent); }
+a { color: #ffffff; text-decoration: underline; }
 
 .skip-link {
   position: absolute;
@@ -233,8 +233,8 @@ h3 { font-size: var(--font-size-base); }
   min-width: 52px;
 }
 .btn:hover, .btn:focus-visible { background: var(--accent); border-color: var(--accent); }
-.btn.secondary { background: transparent; color: var(--text); border-color: var(--border); }
-.btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn.secondary { background: var(--accent-strong); color: #ffffff; border-color: #ffffff; }
+.btn.danger { background: var(--accent-strong); color: #ffffff; border-color: #ffffff; border-width: 3px; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .shortcut-buttons {
@@ -326,9 +326,9 @@ h3 { font-size: var(--font-size-base); }
 .tabpanel.active { display: block; }
 
 .notice {
-  background: #241a05;
-  border: 1px solid #6b5417;
-  color: #ffd166;
+  background: #111111;
+  border: 2px solid #cc0000;
+  color: #ffffff;
   padding: 14px 18px;
   border-radius: 10px;
   margin-bottom: 20px;
@@ -346,3 +346,29 @@ footer.app-footer {
   padding: 24px;
   font-size: 16px;
 }
+
+/* ---- Download Spot window and notices (black, white text, red buttons) ---- */
+.download-spot-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.download-spot-overlay[hidden] { display: none; }
+.download-spot-box {
+  background: #000000; color: #ffffff;
+  border: 3px solid #ffffff; border-radius: 12px;
+  padding: 20px; max-width: 560px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+}
+.download-spot-box h2 { margin-top: 0; }
+.download-spot-box .btn { width: 100%; margin-top: 12px; }
+.download-spot-toast {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 999;
+  background: #000000; color: #ffffff;
+  border: 3px solid #cc0000; border-radius: 10px;
+  padding: 14px; font-size: var(--font-size-base);
+}
+.download-spot-toast[hidden] { display: none; }
+.download-spot-toast p { margin: 0 0 8px; }
+.download-spot-box [hidden], #download-spot-reconnect[hidden] { display: none !important; }

@@ -1257,11 +1257,29 @@ def _build_ai_project_context(project: Project) -> str:
 @login_required
 def api_ai_music(project_id):
     project = Project.query.get_or_404(project_id)
-    if not owns_or_has_permission(project, "view"):
+    if not owns_or_has_permission(project, "edit"):
         return jsonify({"error": "forbidden"}), 403
     d = request.get_json(force=True)
-    return jsonify(ai.generate_music(d.get("prompt", ""), d.get("genre", ""), d.get("mood", ""),
-                                      d.get("tempo"), d.get("key", "")))
+    dest_dir = Path(project.folder_path) / _category_folder("music")
+    result = ai.generate_music(
+        d.get("prompt", ""), d.get("genre", ""), d.get("mood", ""),
+        d.get("tempo") or None, d.get("key", ""),
+        length=d.get("length", "medium"), out_dir=str(dest_dir),
+    )
+    if result.get("status") != ai.OK:
+        return jsonify(result)
+
+    audio_path = Path(result.pop("audio_path"))
+    file_hash = hashlib.sha256(audio_path.read_bytes()).hexdigest()
+    asset = MediaAsset(
+        project_id=project.id, category="music", filename=audio_path.name,
+        storage_path=str(audio_path), original_hash=file_hash,
+    )
+    db.session.add(asset)
+    db.session.commit()
+    log_audit(project.id, "ai_generate_music", f"{result.get('title', '')} ({result.get('composer', '')})")
+    result["asset"] = asset.to_dict()
+    return jsonify(result), 201
 
 
 @app.route("/api/projects/<project_id>/ai/lyrics", methods=["POST"])

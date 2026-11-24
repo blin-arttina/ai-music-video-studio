@@ -296,9 +296,32 @@
   </div>
 
   <div class="card">
-    <h4>AI Music / Image / Animation</h4>
+    <h4>AI Music Maker</h4>
+    <p class="hint">Describe a song and the AI writes it as notes, then the studio plays it with
+      built-in instruments and adds it to your Media Library as a music file. Instrumental only
+      (no singing), and the sound is simple, like a keyboard demo.</p>
+    <div class="field"><label for="ai-music-prompt">Describe the song</label>
+      <input id="ai-music-prompt" type="text" placeholder="e.g. a hopeful morning walk by the river"></div>
+    <div class="field"><label for="ai-music-genre">Style (optional)</label>
+      <input id="ai-music-genre" type="text" placeholder="e.g. pop, lo-fi, country, blues, cinematic"></div>
+    <div class="field"><label for="ai-music-mood">Mood (optional)</label>
+      <input id="ai-music-mood" type="text" placeholder="e.g. happy, sad, calm, dark, epic"></div>
+    <div class="field"><label for="ai-music-length">Length</label>
+      <select id="ai-music-length">
+        <option value="short">Short (8 bars, about 20-30 seconds)</option>
+        <option value="medium" selected>Medium (16 bars, about 40-60 seconds)</option>
+        <option value="long">Long (32 bars, about 1-2 minutes)</option>
+      </select></div>
+    <div class="field"><label for="ai-music-tempo">Speed in beats per minute (optional, 60-180)</label>
+      <input id="ai-music-tempo" type="number" min="60" max="180" placeholder="Leave blank to let the AI choose"></div>
+    <button class="btn" id="ai-music-btn" type="button">Make Music</button>
+    <p id="ai-music-status" class="hint" role="status"></p>
+    <audio id="ai-music-player" controls style="display:none; width:100%; margin-top:8px;"></audio>
+  </div>
+
+  <div class="card">
+    <h4>AI Image / Animation</h4>
     <p class="hint">These modules generate through an external provider. Until one is connected on the server, requests here will report "not connected" rather than fake a result.</p>
-    <button class="btn secondary" id="ai-music-btn" type="button">Try AI Music</button>
     <p id="ai-provider-result" class="hint" role="status"></p>
   </div>
 
@@ -393,6 +416,12 @@
 <section id="panel-settings" class="tabpanel" role="tabpanel" aria-labelledby="tab-settings" hidden>
   <h3>Settings</h3>
   <div class="card">
+    <h4>Download Spot</h4>
+    <p class="hint">Where copies of this project's saved items go on your device:</p>
+    <p id="download-spot-current">Not chosen yet.</p>
+    <button type="button" class="btn" id="download-spot-change">Change Download Spot</button>
+  </div>
+  <div class="card">
     <h4>Privacy</h4>
     <label><input type="checkbox" id="setting-private" {% if project.is_private %}checked{% endif %}> Project is private</label>
   </div>
@@ -432,6 +461,8 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/download-spot.js') }}"
+        data-project-id="{{ project.id }}" data-project-name="{{ project.name }}"></script>
 <script src="{{ url_for('static', filename='js/project.js') }}"
         data-project-id="{{ project.id }}"></script>
 {% endblock %}
