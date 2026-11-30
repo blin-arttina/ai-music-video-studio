@@ -201,19 +201,24 @@
         is_private: privateEl.checked,
       };
       status.textContent = 'Saving...';
-      const res = await fetch(api('/text'), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      });
-      if (res.ok) {
-        status.textContent = 'Saved with an ownership record.';
-        titleEl.value = '';
-        bodyEl.value = '';
-        clearTextDraft();
-        if (draftNotice) draftNotice.hidden = true;
-        loadText();
-      } else {
-        const err = await res.json();
-        status.textContent = 'Error: ' + (err.error || 'could not save');
+      try {
+        const res = await fetch(api('/text'), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        });
+        if (res.ok) {
+          status.textContent = 'Saved with an ownership record.';
+          titleEl.value = '';
+          bodyEl.value = '';
+          clearTextDraft();
+          if (draftNotice) draftNotice.hidden = true;
+          loadText();
+        } else {
+          let msg = 'could not save (error ' + res.status + ')';
+          try { const err = await res.json(); msg = err.error || msg; } catch (x) { /* keep default */ }
+          status.textContent = 'Error: ' + msg;
+        }
+      } catch (err) {
+        status.textContent = 'Error: could not reach the studio (' + err.message + '). Your text is still in the box. Try again.';
       }
     });
   }
@@ -333,19 +338,24 @@
       e.preventDefault();
       const status = document.getElementById('upload-status');
       const fileInput = document.getElementById('media-file');
-      if (!fileInput.files.length) return;
+      if (!fileInput.files.length) { status.textContent = 'Choose a file first, then tap Upload.'; return; }
       const fd = new FormData();
       fd.append('category', document.getElementById('media-category').value);
       fd.append('file', fileInput.files[0]);
       status.textContent = 'Uploading...';
-      const res = await fetch(api('/media'), { method: 'POST', body: fd });
-      if (res.ok) {
-        status.textContent = 'Uploaded.';
-        fileInput.value = '';
-        loadMedia();
-      } else {
-        const err = await res.json();
-        status.textContent = 'Error: ' + (err.error || 'upload failed');
+      try {
+        const res = await fetch(api('/media'), { method: 'POST', body: fd });
+        if (res.ok) {
+          status.textContent = 'Uploaded.';
+          fileInput.value = '';
+          loadMedia();
+        } else {
+          let msg = 'upload failed (error ' + res.status + ')';
+          try { const err = await res.json(); msg = err.error || msg; } catch (x) { /* keep default */ }
+          status.textContent = 'Error: ' + msg;
+        }
+      } catch (err) {
+        status.textContent = 'Error: could not reach the studio (' + err.message + '). Check your connection and try again.';
       }
     });
   }
