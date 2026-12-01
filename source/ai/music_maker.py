@@ -288,8 +288,7 @@ def instrument_tone(name: str, freq: float, seconds: float) -> np.ndarray:
         sig *= np.exp(-t * 2.5)
         sig *= _envelope(n, 0.003, 0.02, 1.0, 0.08)
     elif name == "strings":
-        vib = 0.004 * np.sin(2 * np.pi * 5.5 * t)
-        ph = w * (1 + vib)
+        ph = w - (0.004 * freq / 5.5) * np.cos(2 * np.pi * 5.5 * t)
         sig = sum(np.sin(k * ph) / k for k in range(1, 7))
         sig *= _envelope(n, 0.12, 0.1, 0.85, 0.2)
     elif name == "pad":
@@ -303,8 +302,7 @@ def instrument_tone(name: str, freq: float, seconds: float) -> np.ndarray:
         sig = 0.6 * saw + 0.4 * np.sin(w)
         sig *= _envelope(n, 0.01, 0.15, 0.6, 0.1)
     elif name == "flute":
-        vib = 0.006 * np.sin(2 * np.pi * 5 * t)
-        sig = np.sin(w * (1 + vib)) + 0.15 * np.sin(2 * w)
+        sig = np.sin(w - (0.006 * freq / 5) * np.cos(2 * np.pi * 5 * t)) + 0.15 * np.sin(2 * w)
         sig += 0.03 * np.random.default_rng(int(freq)).standard_normal(n)
         sig *= _envelope(n, 0.06, 0.05, 0.85, 0.1)
     elif name == "bass":
