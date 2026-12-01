@@ -46,6 +46,15 @@ class Config:
         )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
+    # Use the psycopg 3 driver (psycopg2 does not run on the newest Python
+    # versions Render uses). Neon's pooled connections do not keep prepared
+    # statements, so those are switched off.
+    if SQLALCHEMY_DATABASE_URI.startswith("postgresql://"):
+        SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace(
+            "postgresql://", "postgresql+psycopg://", 1
+        )
+    if SQLALCHEMY_DATABASE_URI.startswith("postgresql+psycopg://"):
+        SQLALCHEMY_ENGINE_OPTIONS["connect_args"] = {"prepare_threshold": None}
 
     # --- Local single-user access (no account system) ---
     # This app has no sign-in of its own and no longer authenticates against
