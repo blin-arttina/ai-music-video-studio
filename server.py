@@ -187,6 +187,42 @@ def health():
     return jsonify({"status": "ok", "app": CONFIG.APP_NAME})
 
 
+def _storage_is_temporary():
+    """True when this app is on Render but saving to its own local SQLite
+    file, which Render wipes on every restart. A real Neon/Postgres
+    DATABASE_URL (or a persistent disk) makes this False."""
+    uri = str(app.config.get("SQLALCHEMY_DATABASE_URI", ""))
+    on_render = bool(os.environ.get("RENDER"))
+    has_disk = bool(os.environ.get("DATA_DIR"))
+    return on_render and uri.startswith("sqlite") and not has_disk
+
+
+@app.context_processor
+def _inject_storage_warning():
+    return {"storage_warning": _storage_is_temporary()}
+
+
+@app.route("/status")
+def status_page():
+    """Plain-English check of where this app is saving things. Shows no
+    passwords -- only the kind of database and its host name."""
+    from sqlalchemy.engine import make_url
+    url = make_url(str(app.config["SQLALCHEMY_DATABASE_URI"]))
+    kind = "sqlite" if url.drivername.startswith("sqlite") else "postgresql"
+    try:
+        project_count = Project.query.count()
+    except Exception as e:  # report instead of crashing
+        project_count = f"could not count ({type(e).__name__})"
+    return jsonify({
+        "database": kind,
+        "database_host": None if kind == "sqlite" else url.host,
+        "DATABASE_URL_is_set": bool(os.environ.get("DATABASE_URL")),
+        "running_on_render": bool(os.environ.get("RENDER")),
+        "projects_in_database": project_count,
+        "saves_survive_restart": not _storage_is_temporary(),
+    })
+
+
 # --------------------------------------------------------------------
 # API: Projects
 # --------------------------------------------------------------------

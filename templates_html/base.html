@@ -24,6 +24,12 @@
       <span class="sr-only">Read this page aloud</span>
     </button>
   </header>
+  {% if storage_warning %}
+  <div class="notice" role="alert" style="margin:12px;">
+    Warning: this studio is not connected to its permanent database yet, so anything you
+    save here will be erased the next time it restarts. Please do not rely on saving until this warning is gone.
+  </div>
+  {% endif %}
   <p id="read-aloud-status" class="read-aloud-status" role="status"></p>
 
   <div class="nav-overlay" id="nav-overlay" hidden></div>
